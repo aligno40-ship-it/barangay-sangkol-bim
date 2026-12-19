@@ -137,7 +137,11 @@ export const ReportPrintModal: React.FC<ReportPrintModalProps> = ({
   const handlePrint = () => {
     if (printContentRef.current) {
       const title = `${settings.barangayName} - Official Statistical Report (${reportType})`;
-      printHtmlDocument(title, printContentRef.current.innerHTML);
+      printHtmlDocument(title, printContentRef.current.innerHTML, {
+        orientation: 'landscape',
+        fitToPage: true,
+        margin: '6mm',
+      });
     } else {
       window.print();
     }

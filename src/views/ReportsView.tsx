@@ -69,7 +69,11 @@ export const ReportsView: React.FC = () => {
     const printableEl = document.getElementById('reports-printable-canvas');
     if (printableEl) {
       const title = `${settings.barangayName} - Official Report (${activeReportTab.toUpperCase()})`;
-      printHtmlDocument(title, printableEl.innerHTML);
+      printHtmlDocument(title, printableEl.innerHTML, {
+        orientation: 'landscape',
+        fitToPage: true,
+        margin: '6mm',
+      });
     } else {
       window.print();
     }

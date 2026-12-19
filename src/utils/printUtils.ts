@@ -7,7 +7,20 @@
  * Robust print helper that creates an isolated hidden iframe
  * to trigger clean, unclipped print dialogs across all browsers and iframe contexts.
  */
-export function printHtmlDocument(title: string, bodyHtml: string): void {
+interface PrintHtmlDocumentOptions {
+  orientation?: 'portrait' | 'landscape';
+  fitToPage?: boolean;
+  margin?: string;
+}
+
+export function printHtmlDocument(
+  title: string,
+  bodyHtml: string,
+  options: PrintHtmlDocumentOptions = {}
+): void {
+  const orientation = options.orientation || 'portrait';
+  const fitToPage = options.fitToPage || false;
+  const margin = options.margin || '8mm';
   // Try using an isolated print iframe first for iframe-safe printing
   try {
     const existingFrame = document.getElementById('bims-print-frame');
@@ -31,16 +44,21 @@ export function printHtmlDocument(title: string, bodyHtml: string): void {
       return;
     }
 
+    const styleTags = Array.from(document.querySelectorAll('link[rel="stylesheet"], style'))
+      .map(node => node.outerHTML)
+      .join('\n');
+
     const fullHtml = `
       <!DOCTYPE html>
       <html lang="en">
       <head>
         <meta charset="utf-8" />
         <title>${title}</title>
+        ${styleTags}
         <style>
           @page {
-            size: A4 portrait;
-            margin: 12mm 15mm 15mm 15mm;
+            size: A4 ${orientation};
+            margin: ${margin};
           }
           * {
             box-sizing: border-box;
@@ -56,6 +74,21 @@ export function printHtmlDocument(title: string, bodyHtml: string): void {
             font-size: 11pt;
             line-height: 1.4;
           }
+          ${fitToPage ? `
+          .bims-fit-to-page {
+            width: 100%;
+            zoom: 0.72;
+          }
+          .bims-fit-to-page table {
+            margin-top: 6px;
+            margin-bottom: 8px;
+            font-size: 8pt;
+          }
+          .bims-fit-to-page th,
+          .bims-fit-to-page td {
+            padding: 3px 5px;
+          }
+          ` : ''}
           table {
             width: 100%;
             border-collapse: collapse;
@@ -124,7 +157,7 @@ export function printHtmlDocument(title: string, bodyHtml: string): void {
         </style>
       </head>
       <body>
-        ${bodyHtml}
+        ${fitToPage ? `<div class="bims-fit-to-page">${bodyHtml}</div>` : bodyHtml}
       </body>
       </html>
     `;

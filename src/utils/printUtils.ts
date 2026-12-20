@@ -31,10 +31,10 @@ export function printHtmlDocument(
     const iframe = document.createElement('iframe');
     iframe.id = 'bims-print-frame';
     iframe.style.position = 'fixed';
-    iframe.style.right = '0';
-    iframe.style.bottom = '0';
-    iframe.style.width = '0';
-    iframe.style.height = '0';
+    iframe.style.left = '-10000px';
+    iframe.style.top = '0';
+    iframe.style.width = '100vw';
+    iframe.style.height = '100vh';
     iframe.style.border = '0';
     document.body.appendChild(iframe);
 
@@ -74,10 +74,23 @@ export function printHtmlDocument(
             font-size: 11pt;
             line-height: 1.4;
           }
+          .bims-print-content {
+            display: block !important;
+            position: static !important;
+            width: 100% !important;
+            max-width: none !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+            visibility: visible !important;
+            background: #ffffff !important;
+            color: #0f172a !important;
+          }
           ${fitToPage ? `
           .bims-fit-to-page {
             width: 100%;
-            zoom: 0.72;
+            font-size: 8pt;
+            line-height: 1.15;
           }
           .bims-fit-to-page table {
             margin-top: 6px;
@@ -157,7 +170,9 @@ export function printHtmlDocument(
         </style>
       </head>
       <body>
-        ${fitToPage ? `<div class="bims-fit-to-page">${bodyHtml}</div>` : bodyHtml}
+        <main class="bims-print-content${fitToPage ? ' bims-fit-to-page' : ''}">
+          ${bodyHtml}
+        </main>
       </body>
       </html>
     `;
@@ -166,7 +181,22 @@ export function printHtmlDocument(
     doc.write(fullHtml);
     doc.close();
 
-    setTimeout(() => {
+    const stylesheets = Array.from(doc.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'));
+    const stylesheetLoads = stylesheets.map((stylesheet) => {
+      if (stylesheet.sheet) return Promise.resolve();
+
+      return new Promise<void>((resolve) => {
+        const timeout = window.setTimeout(resolve, 3000);
+        const finish = () => {
+          window.clearTimeout(timeout);
+          resolve();
+        };
+        stylesheet.addEventListener('load', finish, { once: true });
+        stylesheet.addEventListener('error', finish, { once: true });
+      });
+    });
+
+    void Promise.all([Promise.all(stylesheetLoads), doc.fonts?.ready]).then(() => {
       try {
         iframe.contentWindow?.focus();
         iframe.contentWindow?.print();
@@ -174,7 +204,7 @@ export function printHtmlDocument(
         console.warn('Iframe print failed, falling back to window.print()', err);
         window.print();
       }
-    }, 400);
+    });
   } catch (e) {
     console.error('Print utility error:', e);
     window.print();

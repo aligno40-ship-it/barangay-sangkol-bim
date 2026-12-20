@@ -232,12 +232,11 @@ export function printCertificateElement(elementId: string, title: string = 'Offi
     const iframe = document.createElement('iframe');
     iframe.id = 'bims-cert-print-frame';
     iframe.style.position = 'fixed';
-    iframe.style.right = '0';
-    iframe.style.bottom = '0';
-    iframe.style.width = '0';
-    iframe.style.height = '0';
+    iframe.style.left = '-10000px';
+    iframe.style.top = '0';
+    iframe.style.width = '800px';
+    iframe.style.height = '1100px';
     iframe.style.border = '0';
-    iframe.style.visibility = 'hidden';
     document.body.appendChild(iframe);
 
     const doc = iframe.contentWindow?.document || iframe.contentDocument;
@@ -261,7 +260,7 @@ export function printCertificateElement(elementId: string, title: string = 'Offi
   <style>
     @page {
       size: auto;
-      margin: 8mm 10mm;
+      margin: 6mm;
     }
     html, body {
       background-color: #ffffff !important;
@@ -276,14 +275,23 @@ export function printCertificateElement(elementId: string, title: string = 'Offi
       print-color-adjust: exact !important;
     }
     .printable-area, #printable-certificate {
+      display: block !important;
+      position: relative !important;
       box-shadow: none !important;
       margin: 0 auto !important;
-      max-width: 8.5in !important;
+      max-width: 7.5in !important;
       width: 100% !important;
+      height: auto !important;
+      min-height: 0 !important;
+      overflow: visible !important;
       border: 6px double #92400e !important;
       background: #ffffff !important;
+      padding: 0.35in !important;
       page-break-inside: avoid !important;
       break-inside: avoid !important;
+    }
+    img, svg {
+      max-width: 100% !important;
     }
     .no-print {
       display: none !important;
@@ -301,8 +309,33 @@ export function printCertificateElement(elementId: string, title: string = 'Offi
     doc.write(htmlContent);
     doc.close();
 
-    // Give browser brief tick to parse styles, seals and fonts in iframe
-    setTimeout(() => {
+    const stylesheets = Array.from(doc.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'));
+    const stylesheetLoads = stylesheets.map((stylesheet) => {
+      if (stylesheet.sheet) return Promise.resolve();
+
+      return new Promise<void>((resolve) => {
+        const timeout = window.setTimeout(resolve, 5000);
+        const finish = () => {
+          window.clearTimeout(timeout);
+          resolve();
+        };
+        stylesheet.addEventListener('load', finish, { once: true });
+        stylesheet.addEventListener('error', finish, { once: true });
+      });
+    });
+    const imageLoads = Array.from(doc.images).map((image) => {
+      if (image.complete) return Promise.resolve();
+      return new Promise<void>((resolve) => {
+        image.addEventListener('load', () => resolve(), { once: true });
+        image.addEventListener('error', () => resolve(), { once: true });
+      });
+    });
+
+    void Promise.all([
+      Promise.all(stylesheetLoads),
+      Promise.all(imageLoads),
+      doc.fonts?.ready,
+    ]).then(() => {
       try {
         iframe.contentWindow?.focus();
         iframe.contentWindow?.print();
@@ -310,7 +343,7 @@ export function printCertificateElement(elementId: string, title: string = 'Offi
         console.warn('Iframe print failed, falling back to window.print()', err);
         window.print();
       }
-    }, 250);
+    });
 
     return true;
   } catch (err) {

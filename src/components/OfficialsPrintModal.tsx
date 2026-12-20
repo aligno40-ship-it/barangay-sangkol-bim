@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useBarangay } from '../context/BarangayContext';
 import { BarangayOfficial } from '../types';
 import { RepublicSeal, BarangaySangkolSeal } from './OfficialSeals';
 import { Printer, X, Award, ShieldCheck, UserCheck, Phone, Mail, FileText } from 'lucide-react';
+import { printHtmlDocument } from '../utils/printUtils';
 
 interface OfficialsPrintModalProps {
   isOpen: boolean;
@@ -16,6 +17,7 @@ export const OfficialsPrintModal: React.FC<OfficialsPrintModalProps> = ({
   initialOfficial = null,
 }) => {
   const { officials, settings } = useBarangay();
+  const printableContentRef = useRef<HTMLDivElement>(null);
   const [printMode, setPrintMode] = useState<'directory' | 'individual'>(
     initialOfficial ? 'individual' : 'directory'
   );
@@ -61,7 +63,12 @@ export const OfficialsPrintModal: React.FC<OfficialsPrintModalProps> = ({
   });
 
   const handlePrint = () => {
-    window.print();
+    if (printableContentRef.current) {
+      printHtmlDocument(
+        `${settings.barangayName} - Officials and Staff Directory`,
+        printableContentRef.current.innerHTML
+      );
+    }
   };
 
   return (
@@ -146,7 +153,10 @@ export const OfficialsPrintModal: React.FC<OfficialsPrintModalProps> = ({
 
         {/* Printable Area */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-8 bg-slate-100/60 printable-area">
-          <div className="bg-white p-8 sm:p-10 rounded-xl border border-slate-200 shadow-sm max-w-4xl mx-auto text-slate-900 space-y-6">
+          <div
+            ref={printableContentRef}
+            className="bg-white p-8 sm:p-10 rounded-xl border border-slate-200 shadow-sm max-w-4xl mx-auto text-slate-900 space-y-6"
+          >
             
             {/* OFFICIAL HEADER WITH SEALS */}
             <div className="flex items-center justify-between border-b-2 border-slate-800 pb-4 text-center">

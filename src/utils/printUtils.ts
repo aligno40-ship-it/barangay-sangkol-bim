@@ -33,8 +33,8 @@ export function printHtmlDocument(
     iframe.style.position = 'fixed';
     iframe.style.left = '-10000px';
     iframe.style.top = '0';
-    iframe.style.width = '100vw';
-    iframe.style.height = '100vh';
+    iframe.style.width = fitToPage ? '1100px' : '100vw';
+    iframe.style.height = fitToPage ? '1400px' : '100vh';
     iframe.style.border = '0';
     document.body.appendChild(iframe);
 

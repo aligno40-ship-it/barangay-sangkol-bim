@@ -48,7 +48,13 @@ function AppRoot() {
   if (!isOnline) {
     return (
       <main className="offline-page" role="status" aria-live="assertive">
-        <h1>Wakay koneksyon Kol!!!</h1>
+        <h1>SLOW INTERNET CONNECTION
+
+Your internet connection is currently weak or unstable. The page may take longer than usual to load.
+
+Please check your internet connection and try again. If the problem persists, please reload the page.
+
+Thank you for your patience!</h1>
       </main>
     );
   }

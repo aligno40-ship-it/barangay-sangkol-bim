@@ -137,11 +137,10 @@ export const ReportPrintModal: React.FC<ReportPrintModalProps> = ({
   const handlePrint = () => {
     if (printContentRef.current) {
       const title = `${settings.barangayName} - Official Statistical Report (${reportType})`;
-      printHtmlDocument(title, `<div class="official-report-print">${printContentRef.current.innerHTML}</div>`, {
-        orientation: 'portrait',
+      printHtmlDocument(title, printContentRef.current.innerHTML, {
+        orientation: 'landscape',
         fitToPage: true,
-        margin: '0.4in',
-        paperSize: 'letter',
+        margin: '6mm',
       });
     } else {
       window.print();
@@ -408,7 +407,7 @@ export const ReportPrintModal: React.FC<ReportPrintModalProps> = ({
 
             {/* SECTION 1: DEMOGRAPHICS REPORT */}
             {(reportType === 'demographics' || reportType === 'comprehensive') && (
-              <div className="space-y-4 report-demographics-section">
+              <div className="space-y-4">
                 <div className="border-b border-slate-300 pb-1">
                   <h2 className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
                     <Users className="w-3.5 h-3.5 text-indigo-700" />
@@ -417,7 +416,7 @@ export const ReportPrintModal: React.FC<ReportPrintModalProps> = ({
                 </div>
 
                 {/* Key Metric Blocks */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center report-demographics-metrics">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
                   <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg">
                     <span className="text-[9px] uppercase font-bold text-slate-500 block">Total Population</span>
                     <span className="text-xl font-black text-slate-900">{activeResidents.length}</span>
@@ -443,10 +442,10 @@ export const ReportPrintModal: React.FC<ReportPrintModalProps> = ({
                 </div>
 
                 {/* Age & Gender Distribution Table */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs report-demographics-tables">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                   <div>
                     <h3 className="text-[11px] font-bold text-slate-800 uppercase mb-2">Age Bracket Distribution</h3>
-                    <table className="w-full border-collapse border border-slate-200 text-xs report-demographics-table">
+                    <table className="w-full border-collapse border border-slate-200 text-xs">
                       <thead>
                         <tr className="bg-slate-100 text-slate-700">
                           <th className="border border-slate-200 p-1.5 text-left font-bold">Age Bracket</th>
@@ -486,7 +485,7 @@ export const ReportPrintModal: React.FC<ReportPrintModalProps> = ({
 
                   <div>
                     <h3 className="text-[11px] font-bold text-slate-800 uppercase mb-2">Sex & Vulnerable Sector Breakdown</h3>
-                    <table className="w-full border-collapse border border-slate-200 text-xs report-demographics-table">
+                    <table className="w-full border-collapse border border-slate-200 text-xs">
                       <thead>
                         <tr className="bg-slate-100 text-slate-700">
                           <th className="border border-slate-200 p-1.5 text-left font-bold">Sector / Classification</th>
@@ -534,7 +533,7 @@ export const ReportPrintModal: React.FC<ReportPrintModalProps> = ({
 
             {/* SECTION 2: PUROK MATRIX REPORT */}
             {(reportType === 'purok_matrix' || reportType === 'demographics' || reportType === 'comprehensive') && (
-              <div className="space-y-3 pt-2 report-matrix-section">
+              <div className="space-y-3 pt-2">
                 <div className="border-b border-slate-300 pb-1">
                   <h2 className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
                     <Table className="w-3.5 h-3.5 text-indigo-700" />
@@ -542,7 +541,7 @@ export const ReportPrintModal: React.FC<ReportPrintModalProps> = ({
                   </h2>
                 </div>
 
-                <table className="w-full border-collapse border border-slate-200 text-xs report-demographics-table">
+                <table className="w-full border-collapse border border-slate-200 text-xs">
                   <thead>
                     <tr className="bg-slate-100 text-slate-700">
                       <th className="border border-slate-200 p-1.5 text-left font-bold">Purok Area</th>
@@ -567,7 +566,7 @@ export const ReportPrintModal: React.FC<ReportPrintModalProps> = ({
                       </tr>
                     ))}
                     <tr className="bg-slate-100 font-bold">
-                      <td className="border border-slate-200 p-1.5 font-black uppercase">Barangay Total</td>
+                      <td className="border border-slate-200 p-1.5 font-black uppercase">Total Barangay Total</td>
                       <td className="border border-slate-200 p-1.5 text-right font-black">{allActiveResidents.length}</td>
                       <td className="border border-slate-200 p-1.5 text-right font-black">{households.length}</td>
                       <td className="border border-slate-200 p-1.5 text-right font-black">{allActiveResidents.filter(r => r.voterStatus === 'Registered').length}</td>
@@ -673,7 +672,7 @@ export const ReportPrintModal: React.FC<ReportPrintModalProps> = ({
             )}
 
             {/* OFFICIAL SIGNATORIES */}
-            <div className="pt-8 mt-6 border-t-2 border-slate-800 grid grid-cols-3 gap-6 text-xs avoid-break report-signatories">
+            <div className="pt-8 mt-6 border-t-2 border-slate-800 grid grid-cols-3 gap-6 text-xs avoid-break">
               <div>
                 <p className="text-slate-500 text-[10px] uppercase font-medium">Prepared by:</p>
                 <div className="mt-8 border-t border-slate-900 pt-1">
@@ -683,7 +682,7 @@ export const ReportPrintModal: React.FC<ReportPrintModalProps> = ({
               </div>
 
               <div>
-                <p className="text-slate-500 text-[10px] uppercase font-medium">Certified By:</p>
+                <p className="text-slate-500 text-[10px] uppercase font-medium">Certified Collections by:</p>
                 <div className="mt-8 border-t border-slate-900 pt-1">
                   <p className="font-bold text-slate-900 uppercase leading-tight">{treasurer}</p>
                   <p className="text-slate-600 text-[10px]">Barangay Treasurer</p>

@@ -387,12 +387,14 @@ export const CertificatePrintModal: React.FC = () => {
                     ) : (
                       <div className="h-8 print:h-4"></div>
                     )}
-                    <p className="text-sm font-bold text-slate-950 uppercase font-sans tracking-wide">
-                      {cert.signatoryOfficial || settings.punongBarangay}
-                    </p>
-                    <p className="text-xs font-semibold text-emerald-950 font-serif">
-                      {cert.signatoryPosition || 'Punong Barangay'}
-                    </p>
+                    <div className="ml-auto w-56 border-t border-slate-900 pt-1">
+                      <p className="text-sm font-bold text-slate-950 uppercase font-sans tracking-wide">
+                        {cert.signatoryOfficial || settings.punongBarangay}
+                      </p>
+                      <p className="text-xs font-semibold text-emerald-950 font-serif">
+                        {cert.signatoryPosition || 'Punong Barangay'}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>

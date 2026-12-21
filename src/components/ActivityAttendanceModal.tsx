@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useBarangay } from '../context/BarangayContext';
 import { CommunityActivity, ActivityAttendee } from '../types';
 import { RepublicSeal, BarangaySangkolSeal } from './OfficialSeals';
 import { RecentSearchesInput } from './RecentSearchesInput';
+import { printHtmlDocument } from '../utils/printUtils';
 import {
   X,
   Users,
@@ -55,6 +56,25 @@ export const ActivityAttendanceModal: React.FC<ActivityAttendanceModalProps> = (
   const [sectorFilter, setSectorFilter] = useState<string>('All');
   const [isPrintMode, setIsPrintMode] = useState(false);
   const [isWalkInModalOpen, setIsWalkInModalOpen] = useState(false);
+  const [printRequested, setPrintRequested] = useState(false);
+  const printableContentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!printRequested || !isPrintMode || !printableContentRef.current) return;
+
+    const frameId = window.requestAnimationFrame(() => {
+      if (printableContentRef.current) {
+        printHtmlDocument(
+          `${settings.barangayName || 'Barangay Sangkol'} - Activity Attendance Roster`,
+          printableContentRef.current.innerHTML,
+          { orientation: 'portrait', fitToPage: false, margin: '8mm' }
+        );
+      }
+      setPrintRequested(false);
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, [printRequested, isPrintMode, settings.barangayName]);
 
   // Walk-in form state
   const [selectedResidentId, setSelectedResidentId] = useState('');
@@ -206,7 +226,10 @@ export const ActivityAttendanceModal: React.FC<ActivityAttendanceModalProps> = (
   };
 
   const handlePrint = () => {
-    window.print();
+    if (!isPrintMode) {
+      setIsPrintMode(true);
+    }
+    setPrintRequested(true);
   };
 
   const punongBarangay = officials.find((o) => o.position.toLowerCase().includes('punong') || o.position.toLowerCase().includes('captain'))?.name || 'HON. EDUARDO S. DELA CRUZ';
@@ -314,7 +337,11 @@ export const ActivityAttendanceModal: React.FC<ActivityAttendanceModalProps> = (
             </div>
 
             {/* DOCUMENT CANVAS */}
-            <div className="max-w-4xl mx-auto bg-white p-8 sm:p-10 shadow-lg rounded-xl border border-slate-300 print:shadow-none print:border-none print:p-4 text-slate-900">
+            <div
+              id="printable-activity-roster"
+              ref={printableContentRef}
+              className="printable-area max-w-4xl mx-auto bg-white p-8 sm:p-10 shadow-lg rounded-xl border border-slate-300 print:shadow-none print:border-none print:p-4 text-slate-900"
+            >
               {/* OFFICIAL HEADER WITH SEALS */}
               <div className="flex items-center justify-between border-b-2 border-slate-900 pb-4 mb-6">
                 <div className="w-20 h-20 flex items-center justify-center">

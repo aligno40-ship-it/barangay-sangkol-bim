@@ -159,7 +159,8 @@ export function printHtmlDocument(
             page-break-inside: avoid;
             break-inside: avoid;
           }
-          #printable-announcement-roster {
+          #printable-announcement-roster,
+          #printable-activity-roster {
             width: 100% !important;
             max-width: none !important;
             margin: 0 !important;
@@ -171,13 +172,16 @@ export function printHtmlDocument(
             break-inside: auto !important;
             font-size: 9pt;
           }
-          #printable-announcement-roster table {
+          #printable-announcement-roster table,
+          #printable-activity-roster table {
             page-break-inside: auto;
           }
-          #printable-announcement-roster thead {
+          #printable-announcement-roster thead,
+          #printable-activity-roster thead {
             display: table-header-group;
           }
-          #printable-announcement-roster tr {
+          #printable-announcement-roster tr,
+          #printable-activity-roster tr {
             page-break-inside: avoid;
             break-inside: avoid;
           }

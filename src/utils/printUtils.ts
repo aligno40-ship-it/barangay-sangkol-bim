@@ -11,6 +11,7 @@ interface PrintHtmlDocumentOptions {
   orientation?: 'portrait' | 'landscape';
   fitToPage?: boolean;
   margin?: string;
+  printStyles?: string;
 }
 
 export function printHtmlDocument(
@@ -21,6 +22,7 @@ export function printHtmlDocument(
   const orientation = options.orientation || 'portrait';
   const fitToPage = options.fitToPage || false;
   const margin = options.margin || '8mm';
+  const printStyles = options.printStyles || '';
   // Try using an isolated print iframe first for iframe-safe printing
   try {
     const existingFrame = document.getElementById('bims-print-frame');
@@ -167,6 +169,7 @@ export function printHtmlDocument(
             font-weight: 700;
             text-transform: uppercase;
           }
+          ${printStyles}
         </style>
       </head>
       <body>

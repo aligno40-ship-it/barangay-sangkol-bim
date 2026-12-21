@@ -137,11 +137,89 @@ export const ReportPrintModal: React.FC<ReportPrintModalProps> = ({
   const handlePrint = () => {
     if (printContentRef.current) {
       const title = `${settings.barangayName} - Official Statistical Report (${reportType})`;
-      printHtmlDocument(title, printContentRef.current.innerHTML, {
-        orientation: 'landscape',
-        fitToPage: true,
-        margin: '6mm',
-      });
+      if (reportType === 'demographics') {
+        const printStyles = `
+          @page { size: letter portrait; margin: 0.4in; }
+          @media print {
+              #official-report-print {
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                overflow: visible !important;
+                font-size: 9pt !important;
+                line-height: 1.1 !important;
+              }
+              #official-report-print > * {
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                overflow: visible !important;
+              }
+              #official-report-print .report-demographics-section > :not(:first-child),
+              #official-report-print .report-matrix-section > :not(:first-child) {
+                margin-top: 0.1in !important;
+                margin-bottom: 0 !important;
+              }
+              #official-report-print .report-metrics {
+                grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+                gap: 0.08in !important;
+              }
+              #official-report-print .report-metrics > * {
+                padding: 0.06in !important;
+              }
+              #official-report-print .report-demographics-tables {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 0.1in !important;
+              }
+              #official-report-print .report-demographics-tables h3 {
+                margin-bottom: 0.04in !important;
+              }
+              #official-report-print table.report-print-table {
+                width: 100% !important;
+                margin: 0 !important;
+                font-size: 9pt !important;
+              }
+              #official-report-print table.report-print-table th,
+              #official-report-print table.report-print-table td {
+                padding: 2px 3px !important;
+                font-size: 9pt !important;
+                line-height: 1.05 !important;
+              }
+              #official-report-print table.report-print-table tr,
+              #official-report-print .report-signatories {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+              }
+              #official-report-print .report-matrix-section {
+                padding-top: 0 !important;
+              }
+              #official-report-print .report-signatories {
+                margin-top: 0.12in !important;
+                padding-top: 0.12in !important;
+                gap: 0.12in !important;
+              }
+              #official-report-print .report-signatories > div > div {
+                margin-top: 0.18in !important;
+              }
+          }
+        `;
+        const reportHtml = printContentRef.current.innerHTML
+          .replace('Certified Collections by:', 'Certified By:')
+          .replace('Total Barangay Total', 'Barangay Total');
+
+        printHtmlDocument(
+          title,
+          `<div id="official-report-print">${reportHtml}</div>`,
+          { orientation: 'portrait', fitToPage: true, margin: '0.4in', printStyles }
+        );
+      } else {
+        printHtmlDocument(title, printContentRef.current.innerHTML, {
+          orientation: 'landscape',
+          fitToPage: true,
+          margin: '6mm',
+        });
+      }
     } else {
       window.print();
     }
@@ -407,7 +485,7 @@ export const ReportPrintModal: React.FC<ReportPrintModalProps> = ({
 
             {/* SECTION 1: DEMOGRAPHICS REPORT */}
             {(reportType === 'demographics' || reportType === 'comprehensive') && (
-              <div className="space-y-4">
+              <div className="space-y-4 report-demographics-section">
                 <div className="border-b border-slate-300 pb-1">
                   <h2 className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
                     <Users className="w-3.5 h-3.5 text-indigo-700" />
@@ -416,7 +494,7 @@ export const ReportPrintModal: React.FC<ReportPrintModalProps> = ({
                 </div>
 
                 {/* Key Metric Blocks */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center report-metrics">
                   <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg">
                     <span className="text-[9px] uppercase font-bold text-slate-500 block">Total Population</span>
                     <span className="text-xl font-black text-slate-900">{activeResidents.length}</span>
@@ -442,10 +520,10 @@ export const ReportPrintModal: React.FC<ReportPrintModalProps> = ({
                 </div>
 
                 {/* Age & Gender Distribution Table */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs report-demographics-tables">
                   <div>
                     <h3 className="text-[11px] font-bold text-slate-800 uppercase mb-2">Age Bracket Distribution</h3>
-                    <table className="w-full border-collapse border border-slate-200 text-xs">
+                    <table className="w-full border-collapse border border-slate-200 text-xs report-print-table">
                       <thead>
                         <tr className="bg-slate-100 text-slate-700">
                           <th className="border border-slate-200 p-1.5 text-left font-bold">Age Bracket</th>
@@ -485,7 +563,7 @@ export const ReportPrintModal: React.FC<ReportPrintModalProps> = ({
 
                   <div>
                     <h3 className="text-[11px] font-bold text-slate-800 uppercase mb-2">Sex & Vulnerable Sector Breakdown</h3>
-                    <table className="w-full border-collapse border border-slate-200 text-xs">
+                    <table className="w-full border-collapse border border-slate-200 text-xs report-print-table">
                       <thead>
                         <tr className="bg-slate-100 text-slate-700">
                           <th className="border border-slate-200 p-1.5 text-left font-bold">Sector / Classification</th>
@@ -533,7 +611,7 @@ export const ReportPrintModal: React.FC<ReportPrintModalProps> = ({
 
             {/* SECTION 2: PUROK MATRIX REPORT */}
             {(reportType === 'purok_matrix' || reportType === 'demographics' || reportType === 'comprehensive') && (
-              <div className="space-y-3 pt-2">
+              <div className="space-y-3 pt-2 report-matrix-section">
                 <div className="border-b border-slate-300 pb-1">
                   <h2 className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
                     <Table className="w-3.5 h-3.5 text-indigo-700" />
@@ -541,7 +619,7 @@ export const ReportPrintModal: React.FC<ReportPrintModalProps> = ({
                   </h2>
                 </div>
 
-                <table className="w-full border-collapse border border-slate-200 text-xs">
+                <table className="w-full border-collapse border border-slate-200 text-xs report-print-table">
                   <thead>
                     <tr className="bg-slate-100 text-slate-700">
                       <th className="border border-slate-200 p-1.5 text-left font-bold">Purok Area</th>
@@ -672,7 +750,7 @@ export const ReportPrintModal: React.FC<ReportPrintModalProps> = ({
             )}
 
             {/* OFFICIAL SIGNATORIES */}
-            <div className="pt-8 mt-6 border-t-2 border-slate-800 grid grid-cols-3 gap-6 text-xs avoid-break">
+            <div className="pt-8 mt-6 border-t-2 border-slate-800 grid grid-cols-3 gap-6 text-xs avoid-break report-signatories">
               <div>
                 <p className="text-slate-500 text-[10px] uppercase font-medium">Prepared by:</p>
                 <div className="mt-8 border-t border-slate-900 pt-1">

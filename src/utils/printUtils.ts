@@ -18,6 +18,12 @@ export function printHtmlDocument(
   bodyHtml: string,
   options: PrintHtmlDocumentOptions = {}
 ): void {
+  const escapedTitle = title
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
   const orientation = options.orientation || 'portrait';
   const fitToPage = options.fitToPage || false;
   const margin = options.margin || '8mm';
@@ -40,7 +46,7 @@ export function printHtmlDocument(
 
     const doc = iframe.contentWindow?.document || iframe.contentDocument;
     if (!doc) {
-      window.print();
+      console.error('Unable to create isolated print document.');
       return;
     }
 
@@ -53,7 +59,7 @@ export function printHtmlDocument(
       <html lang="en">
       <head>
         <meta charset="utf-8" />
-        <title>${title}</title>
+        <title>${escapedTitle}</title>
         ${styleTags}
         <style>
           @page {
@@ -153,6 +159,28 @@ export function printHtmlDocument(
             page-break-inside: avoid;
             break-inside: avoid;
           }
+          #printable-announcement-roster {
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            background: #ffffff !important;
+            page-break-inside: auto !important;
+            break-inside: auto !important;
+            font-size: 9pt;
+          }
+          #printable-announcement-roster table {
+            page-break-inside: auto;
+          }
+          #printable-announcement-roster thead {
+            display: table-header-group;
+          }
+          #printable-announcement-roster tr {
+            page-break-inside: avoid;
+            break-inside: avoid;
+          }
           .signature-box {
             margin-top: 30px;
             display: grid;
@@ -202,12 +230,11 @@ export function printHtmlDocument(
         iframe.contentWindow?.print();
       } catch (err) {
         console.warn('Iframe print failed, falling back to window.print()', err);
-        window.print();
+        iframe.contentWindow?.print();
       }
     });
   } catch (e) {
     console.error('Print utility error:', e);
-    window.print();
   }
 }
 

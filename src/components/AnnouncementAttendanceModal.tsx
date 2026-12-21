@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useBarangay } from '../context/BarangayContext';
 import { AnnouncementRecord, AnnouncementAttendee } from '../types';
 import { RepublicSeal, BarangaySangkolSeal } from './OfficialSeals';
 import { RecentSearchesInput } from './RecentSearchesInput';
+import { printHtmlDocument } from '../utils/printUtils';
 import {
   X,
   Users,
@@ -55,6 +56,25 @@ export const AnnouncementAttendanceModal: React.FC<AnnouncementAttendanceModalPr
   const [sectorFilter, setSectorFilter] = useState<string>('All');
   const [isPrintMode, setIsPrintMode] = useState(false);
   const [isWalkInModalOpen, setIsWalkInModalOpen] = useState(false);
+  const [printRequested, setPrintRequested] = useState(false);
+  const printableContentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!printRequested || !isPrintMode || !printableContentRef.current) return;
+
+    const frameId = window.requestAnimationFrame(() => {
+      if (printableContentRef.current) {
+        printHtmlDocument(
+          `${settings.barangayName || 'Barangay Sangkol'} - Announcement Attendance Roster`,
+          printableContentRef.current.innerHTML,
+          { orientation: 'portrait', fitToPage: false, margin: '8mm' }
+        );
+      }
+      setPrintRequested(false);
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, [printRequested, isPrintMode, settings.barangayName]);
 
   // Walk-in form state
   const [selectedResidentId, setSelectedResidentId] = useState('');
@@ -208,21 +228,11 @@ export const AnnouncementAttendanceModal: React.FC<AnnouncementAttendanceModalPr
   const handlePrint = () => {
     if (!isPrintMode) {
       setIsPrintMode(true);
-      setTimeout(() => {
-        try {
-          window.focus();
-          window.print();
-        } catch {
-          window.print();
-        }
-      }, 150);
     } else {
-      try {
-        window.focus();
-        window.print();
-      } catch {
-        window.print();
-      }
+      setPrintRequested(true);
+    }
+    if (!isPrintMode) {
+      setPrintRequested(true);
     }
   };
 
@@ -333,6 +343,7 @@ export const AnnouncementAttendanceModal: React.FC<AnnouncementAttendanceModalPr
             {/* DOCUMENT CANVAS (PRINTABLE AREA) */}
             <div
               id="printable-announcement-roster"
+              ref={printableContentRef}
               className="printable-area max-w-4xl mx-auto bg-white p-8 sm:p-10 shadow-lg rounded-xl border border-slate-300 print:shadow-none print:border-none print:p-0 text-slate-900 font-serif"
             >
               {/* OFFICIAL LETTERHEAD WITH PHILIPPINE & BARANGAY SEALS */}

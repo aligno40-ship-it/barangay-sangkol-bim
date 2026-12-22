@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useBarangay, areNamesMatching } from '../context/BarangayContext';
+import { useBarangay } from '../context/BarangayContext';
 import { RepublicSeal, BarangaySangkolSeal } from './OfficialSeals';
 import { CertificateVerificationModal } from './CertificateVerificationModal';
 import { getCertificateVerificationUrl } from '../utils/qrUtils';
@@ -9,7 +9,7 @@ import { getAccurateCertificateCredentials, parseSafeCertificateDate, formatClea
 import { printCertificateElement } from '../utils/printUtils';
 
 export const CertificatePrintModal: React.FC = () => {
-  const { selectedCertForPrint, setSelectedCertForPrint, settings, residents, users, currentUser, officials } = useBarangay();
+  const { selectedCertForPrint, setSelectedCertForPrint, settings, residents, users, currentUser } = useBarangay();
   const [isVerificationModalOpen, setIsVerificationModalOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
@@ -70,39 +70,6 @@ export const CertificatePrintModal: React.FC = () => {
     settings.barangayName
   );
   const verificationUrl = getCertificateVerificationUrl(cert.controlNumber);
-
-  // Determine official Secretary & Signatory names
-  const secretaryName =
-    officials?.find((o) => o.position.toLowerCase().includes('secretary'))?.name ||
-    settings.barangaySecretary ||
-    'Atty. Maria Elena V. Ramos';
-
-  const isTreasurerSignatory = Boolean(
-    cert.issuedBy &&
-      (cert.issuedBy.toLowerCase().includes('bautista') ||
-        cert.issuedBy.toLowerCase().includes('treasurer') ||
-        areNamesMatching(cert.issuedBy, settings.barangayTreasurer))
-  );
-
-  const isInvalidOrPortalIssuer = Boolean(
-    !cert.issuedBy ||
-      cert.issuedBy.toLowerCase().includes('portal') ||
-      cert.issuedBy.toLowerCase().includes('online') ||
-      cert.issuedBy.toLowerCase().includes('residential') ||
-      cert.issuedBy.toLowerCase().includes('system') ||
-      areNamesMatching(cert.issuedBy, settings.punongBarangay) ||
-      areNamesMatching(cert.issuedBy, cert.signatoryOfficial || '')
-  );
-
-  const recordedByName = isTreasurerSignatory
-    ? settings.barangayTreasurer
-    : isInvalidOrPortalIssuer
-    ? secretaryName
-    : cert.issuedBy || secretaryName;
-
-  const recordedByRole = isTreasurerSignatory
-    ? 'Barangay Treasurer / Collecting Officer'
-    : 'Barangay Secretary / Records Officer';
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(verificationUrl);
@@ -177,7 +144,7 @@ export const CertificatePrintModal: React.FC = () => {
         <div className="certificate-paper-canvas flex-1 overflow-y-auto p-4 sm:p-8 bg-slate-100 print:bg-white print:p-0 print:overflow-visible flex justify-center">
           <div
             id="printable-certificate"
-            className="printable-area bg-white text-slate-900 p-8 sm:p-12 print:p-8 max-w-[8.5in] w-full shadow-2xl rounded-sm border-8 border-double border-amber-800/40 print:border-6 print:border-amber-800/70 print:shadow-none print:max-w-none relative font-serif"
+            className="printable-area bg-white text-slate-900 p-8 sm:p-12 print:p-8 max-w-[8.5in] w-full shadow-2xl rounded-sm print:shadow-none print:max-w-none relative font-serif"
           >
             {/* Watermark Crest in Center Background */}
             <div className="absolute inset-0 flex items-center justify-center opacity-[0.04] pointer-events-none select-none">
@@ -187,7 +154,7 @@ export const CertificatePrintModal: React.FC = () => {
             {/* Official Header */}
             <div className="relative z-10 text-center border-b-2 border-amber-900/40 pb-4 mb-6 print:pb-2 print:mb-3">
               <div className="flex items-center justify-between px-2 sm:px-6">
-                <RepublicSeal size={74} />
+                <RepublicSeal size={90} />
                 <div className="flex-1 px-4">
                   <p className="text-[11px] font-semibold text-slate-700 tracking-wider uppercase">Republic of the Philippines</p>
                   <p className="text-[11px] font-semibold text-slate-700 uppercase">{settings.province}</p>
@@ -361,18 +328,8 @@ export const CertificatePrintModal: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Right Side: Punong Barangay & Secretary/Treasurer Signature */}
-                <div className="text-right space-y-8 print:space-y-3">
-                  <div>
-                    <p className="text-[10px] text-slate-500 uppercase tracking-wider mb-8 print:mb-2">Prepared & Recorded by:</p>
-                    <p className="text-xs font-bold text-slate-900 uppercase underline">
-                      {recordedByName}
-                    </p>
-                    <p className="text-[10px] text-slate-600">
-                      {recordedByRole}
-                    </p>
-                  </div>
-
+                {/* Right Side: Punong Barangay signature */}
+                <div className="text-right">
                   <div className="relative">
                     <p className="text-[10px] text-slate-500 uppercase tracking-wider mb-2 print:mb-1">Approved and Issued by:</p>
                     {settings.captainSignatureUrl ? (

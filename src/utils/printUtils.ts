@@ -315,7 +315,7 @@ export function printCertificateElement(elementId: string, title: string = 'Offi
       height: auto !important;
       min-height: 0 !important;
       overflow: visible !important;
-      border: 6px double #92400e !important;
+      border: none !important;
       background: #ffffff !important;
       padding: 0.35in !important;
       page-break-inside: avoid !important;

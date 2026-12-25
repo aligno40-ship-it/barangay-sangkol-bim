@@ -26,6 +26,9 @@ import {
   Scale,
   ArrowLeft,
   KeyRound,
+  Gift,
+  Snowflake,
+  Sparkles,
 } from 'lucide-react';
 
 interface LoginPageProps {
@@ -308,6 +311,59 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             {settings.barangayName}, {settings.municipality}
           </p>
         </div>
+
+        <style>{`
+          @keyframes login-holiday-snowfall {
+            0% { transform: translate3d(0, -12px, 0) rotate(0deg); opacity: 0; }
+            15% { opacity: 0.65; }
+            100% { transform: translate3d(18px, 100px, 0) rotate(100deg); opacity: 0; }
+          }
+          @keyframes login-holiday-twinkle {
+            0%, 100% { opacity: 0.7; transform: scale(0.94); }
+            50% { opacity: 1; transform: scale(1.08); }
+          }
+          .login-holiday-snowflake {
+            animation: login-holiday-snowfall 5s linear infinite;
+          }
+          .login-holiday-twinkle {
+            animation: login-holiday-twinkle 2.8s ease-in-out infinite;
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .login-holiday-snowflake, .login-holiday-twinkle { animation: none; }
+          }
+        `}</style>
+        <section
+          className="relative mt-4 overflow-hidden rounded-2xl border border-amber-300/60 bg-gradient-to-r from-emerald-950 via-emerald-800 to-rose-900 px-4 py-3.5 text-center shadow-inner"
+          aria-label="Holiday greeting"
+        >
+          <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+            {[8, 24, 42, 61, 79, 94].map((left, index) => (
+              <Snowflake
+                key={left}
+                className="login-holiday-snowflake absolute h-3 w-3 text-white/75"
+                style={{
+                  left: `${left}%`,
+                  top: '-10px',
+                  animationDelay: `${index * -0.8}s`,
+                  animationDuration: `${4.5 + (index % 3) * 0.7}s`,
+                }}
+              />
+            ))}
+          </div>
+          <div className="relative flex items-center justify-center gap-2 text-amber-200">
+            <Sparkles className="login-holiday-twinkle h-3.5 w-3.5" aria-hidden="true" />
+            <span className="text-[9px] font-bold uppercase tracking-[0.24em]">Season's Greetings</span>
+            <Sparkles className="login-holiday-twinkle h-3.5 w-3.5" aria-hidden="true" />
+          </div>
+          <h2 className="relative mt-1 text-xl font-black tracking-wide text-white sm:text-2xl">
+            Merry Christmas
+          </h2>
+          <p className="relative mt-0.5 flex items-center justify-center gap-1.5 text-xs font-semibold text-amber-100">
+            <Gift className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+            <span>and a Happy New Year!</span>
+            <Gift className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+          </p>
+        </section>
 
         <div className="mt-4 text-center">
           <p className="text-[11px] text-slate-600 bg-slate-50 py-1.5 px-3 rounded-xl border border-slate-200 font-medium">

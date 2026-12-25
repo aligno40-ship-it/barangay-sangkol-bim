@@ -4912,10 +4912,10 @@ export const BarangayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           let firstName = res.firstName;
           let lastName = res.lastName;
           if (parts.length > 1) {
-            lastName = parts[parts.length - 1].charAt(0).toUpperCase() + parts[parts.length - 1].slice(1);
-            firstName = parts.slice(0, -1).map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
+            lastName = parts[parts.length - 1].toUpperCase();
+            firstName = parts.slice(0, -1).map((p) => p.toUpperCase()).join(' ');
           } else if (parts.length === 1) {
-            lastName = parts[0].charAt(0).toUpperCase() + parts[0].slice(1);
+            lastName = parts[0].toUpperCase();
           }
 
           const updatedResident: Resident = {

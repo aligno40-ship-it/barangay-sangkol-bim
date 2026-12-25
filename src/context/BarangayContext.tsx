@@ -5579,8 +5579,8 @@ export const BarangayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       // Create a brand-new resident in the civil registry
       const clean = normalizePersonName(target.name);
       const nameParts = clean.split(' ').filter(Boolean);
-      const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1].charAt(0).toUpperCase() + nameParts[nameParts.length - 1].slice(1) : target.name;
-      const firstName = nameParts.length > 1 ? nameParts.slice(0, -1).map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(' ') : target.name;
+      const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1].toUpperCase() : target.name.trim().toUpperCase();
+      const firstName = nameParts.length > 1 ? nameParts.slice(0, -1).map((p) => p.toUpperCase()).join(' ') : target.name.trim().toUpperCase();
       const calculatedAge = target.birthDate ? calculateAge(target.birthDate) : 25;
 
       const createdResident = addResident({

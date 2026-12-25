@@ -360,7 +360,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </h2>
           <p className="relative mt-0.5 flex items-center justify-center gap-1.5 text-xs font-semibold text-amber-100">
             <Gift className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
-            <span>and a Happy New Year!</span>
+            <span>and a Happy New Year! Barangay Sangkol.</span>
             <Gift className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
           </p>
         </section>

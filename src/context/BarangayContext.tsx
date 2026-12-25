@@ -4682,8 +4682,8 @@ export const BarangayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       } else if (userData.role === 'Resident') {
         const clean = normalizePersonName(userData.name);
         const parts = clean.split(' ').filter(Boolean);
-        const lastName = parts.length > 1 ? parts[parts.length - 1].charAt(0).toUpperCase() + parts[parts.length - 1].slice(1) : userData.name;
-        const firstName = parts.length > 1 ? parts.slice(0, -1).map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(' ') : userData.name;
+        const lastName = parts.length > 1 ? parts[parts.length - 1].toUpperCase() : userData.name.trim().toUpperCase();
+        const firstName = parts.length > 1 ? parts.slice(0, -1).map((p) => p.toUpperCase()).join(' ') : userData.name.trim().toUpperCase();
         const age = userData.birthDate ? calculateAge(userData.birthDate) : 25;
 
         const createdRes = addResident({

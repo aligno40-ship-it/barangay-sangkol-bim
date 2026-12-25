@@ -255,6 +255,7 @@ export const FaceVerificationCapture: React.FC<FaceVerificationCaptureProps> = (
 
   // Handle manual file upload fallback
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.currentTarget;
     const file = e.target.files?.[0];
     if (file) {
       try {
@@ -262,15 +263,14 @@ export const FaceVerificationCapture: React.FC<FaceVerificationCaptureProps> = (
         setCapturedImage(compressed);
         stopCamera();
         runBiometricEvaluation(compressed);
-      } catch {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          const res = reader.result as string;
-          setCapturedImage(res);
-          stopCamera();
-          runBiometricEvaluation(res);
-        };
-        reader.readAsDataURL(file);
+      } catch (error) {
+        setCameraError(
+          error instanceof Error
+            ? `Could not compress the selected selfie: ${error.message}`
+            : 'Could not compress the selected selfie. Please try another image.'
+        );
+        stopCamera();
+        input.value = '';
       }
     }
   };

@@ -144,6 +144,68 @@ export function compressImageFile(
 }
 
 /**
+ * Compresses an image while preserving its full frame and aspect ratio.
+ */
+export function compressImageFilePreservingAspectRatio(
+  file: File,
+  maxDimension = 1600,
+  quality = 0.82
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith('image/')) {
+      reject(new Error('Selected file is not an image.'));
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Failed to read image file.'));
+    reader.onload = (event) => {
+      const image = new Image();
+      image.onerror = () => reject(new Error('Failed to load image.'));
+      image.onload = () => {
+        if (!image.naturalWidth || !image.naturalHeight) {
+          reject(new Error('Image dimensions could not be determined.'));
+          return;
+        }
+
+        const scale = Math.min(1, maxDimension / image.naturalWidth, maxDimension / image.naturalHeight);
+        const width = Math.max(1, Math.round(image.naturalWidth * scale));
+        const height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+
+        const context = canvas.getContext('2d');
+        if (!context) {
+          reject(new Error('Canvas context unavailable.'));
+          return;
+        }
+
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, width, height);
+        context.imageSmoothingEnabled = true;
+        context.imageSmoothingQuality = 'high';
+        context.drawImage(image, 0, 0, width, height);
+
+        try {
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        } catch {
+          reject(new Error('Failed to compress image.'));
+        }
+      };
+
+      if (event.target?.result) {
+        image.src = event.target.result as string;
+      } else {
+        reject(new Error('Empty file content.'));
+      }
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
+
+/**
  * Captures the current frame from a live HTMLVideoElement into a square Data URL.
  */
 export function captureVideoFrame(

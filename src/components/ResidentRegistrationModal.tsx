@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useBarangay } from '../context/BarangayContext';
 import { ResidentRegistrationInput, Sex, CivilStatus } from '../types';
 import { BarangaySangkolSeal } from './OfficialSeals';
-import { AVATAR_PRESETS } from '../utils/imageUtils';
+import { AVATAR_PRESETS, compressImageFilePreservingAspectRatio } from '../utils/imageUtils';
 import { PasswordSecurityField } from './PasswordSecurityField';
 import { FaceVerificationModal } from './FaceVerificationModal';
 import { evaluatePasswordStrength, PasswordEvaluationResult } from '../utils/security';
@@ -196,16 +196,26 @@ export const ResidentRegistrationModal: React.FC<ResidentRegistrationModalProps>
     formScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleCustomPhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleCustomPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.currentTarget;
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const resultStr = reader.result as string;
-        setCustomAvatarPreview(resultStr);
-        setFormData((prev) => ({ ...prev, validIdPhoto: resultStr }));
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+
+    if (file.size > 10 * 1024 * 1024) {
+      setErrorMessage('Image size is too large (maximum 10 MB). Please choose a smaller image.');
+      input.value = '';
+      return;
+    }
+
+    try {
+      const compressedImage = await compressImageFilePreservingAspectRatio(file);
+      setCustomAvatarPreview(compressedImage);
+      setFormData((prev) => ({ ...prev, validIdPhoto: compressedImage }));
+      setErrorMessage(null);
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Failed to process the selected image.');
+    } finally {
+      input.value = '';
     }
   };
 

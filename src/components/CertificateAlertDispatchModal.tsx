@@ -141,6 +141,27 @@ Please bring 1 valid government ID upon claiming your document. You may also pre
     setEmailStatus('sending');
     setEmailFeedback('Connecting to Google Workspace / Gmail...');
 
+    const sendWithServerFallback = async (gmailApiError: string) => {
+      const serverResult = await sendServerMail({
+        to: emailAddress,
+        subject: officialEmailSubject,
+        body: officialEmailBodyText,
+      });
+
+      if (serverResult.success) {
+        setEmailStatus('success');
+        setEmailFeedback(`✓ Email delivered to ${emailAddress} through Gmail SMTP.`);
+        setEmailMsgId(null);
+        onAlertSent?.('email', `Email sent to ${emailAddress} via Gmail SMTP fallback`);
+        return;
+      }
+
+      setEmailStatus('error');
+      setEmailFeedback(
+        `Gmail API failed: ${gmailApiError} Gmail SMTP fallback failed: ${serverResult.error || 'No delivery confirmation received.'}`
+      );
+    };
+
     try {
       const result = await sendRealGmail({
         to: emailAddress,
@@ -157,23 +178,12 @@ Please bring 1 valid government ID upon claiming your document. You may also pre
           onAlertSent('email', `Email sent to ${emailAddress} via Gmail API`);
         }
       } else {
-        // Fallback to direct Gmail Web Compose so the user can send immediately in 1 click
-        openGmailWebCompose({
-          to: emailAddress,
-          subject: officialEmailSubject,
-          body: officialEmailBodyText,
-        });
-        setEmailStatus('success');
-        setEmailFeedback(`✓ Opened Gmail Web Compose with pre-filled document notice for ${emailAddress}`);
+        await sendWithServerFallback(result.error || 'Gmail API did not confirm delivery.');
       }
-    } catch (err: any) {
-      openGmailWebCompose({
-        to: emailAddress,
-        subject: officialEmailSubject,
-        body: officialEmailBodyText,
-      });
-      setEmailStatus('success');
-      setEmailFeedback(`✓ Opened Gmail Web Compose for ${emailAddress}`);
+    } catch (error) {
+      await sendWithServerFallback(
+        error instanceof Error ? error.message : 'Unexpected Gmail API error.'
+      );
     }
   };
 
@@ -458,7 +468,7 @@ Please bring 1 valid government ID upon claiming your document. You may also pre
               disabled={emailStatus === 'sending'}
               onClick={handleDispatchViaGmail}
               className="w-full sm:w-auto px-5 py-2.5 bg-gradient-to-r from-red-600 via-rose-600 to-rose-700 hover:from-red-500 hover:to-rose-600 text-white rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-md hover:shadow-rose-900/30 disabled:opacity-50"
-              title="Deliver email directly via Google Workspace Gmail API"
+              title="Send via Gmail API, with Gmail SMTP server fallback"
             >
               {emailStatus === 'sending' ? (
                 <RefreshCw className="w-3.5 h-3.5 animate-spin text-white" />

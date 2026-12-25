@@ -12,7 +12,7 @@ import {
 
 interface SessionTimeoutModalProps {
   /**
-   * Timeout duration in seconds (default: 15 minutes = 900 seconds)
+   * Timeout duration in seconds (default: 60 minutes = 3600 seconds)
    */
   timeoutSeconds?: number;
   /**
@@ -22,7 +22,7 @@ interface SessionTimeoutModalProps {
 }
 
 export const SessionTimeoutModal: React.FC<SessionTimeoutModalProps> = ({
-  timeoutSeconds = 15 * 60, // 15 minutes
+  timeoutSeconds = 60 * 60, // 60 minutes
   warningSeconds = 60, // 60 seconds countdown
 }) => {
   const { isAuthenticated, currentUser, logout, addAuditLog } = useBarangay();
@@ -240,7 +240,7 @@ export const SessionTimeoutModal: React.FC<SessionTimeoutModalProps> = ({
               Are you still working, {(currentUser?.name || currentUser?.username || 'User').split(' ')[0]}?
             </h4>
             <p className="text-xs text-slate-600 leading-relaxed max-w-xs mx-auto">
-              You have been inactive for nearly 15 minutes. For security and protection of resident
+              You have been inactive for nearly {Math.round(timeoutSeconds / 60)} minutes. For security and protection of resident
               civil records, your session will automatically close in{' '}
               <strong className="text-rose-600 font-mono font-bold">{remainingTime} seconds</strong>.
             </p>

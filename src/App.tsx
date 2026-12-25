@@ -1081,7 +1081,7 @@ const MainLayout: React.FC = () => {
       </AnimatePresence>
 
       {/* Global Modals */}
-      <SessionTimeoutModal timeoutSeconds={15 * 60} warningSeconds={60} />
+      <SessionTimeoutModal timeoutSeconds={60 * 60} warningSeconds={60} />
       <LoginModal isOpen={!isAuthenticated && isLoginModalOpen} onClose={() => setIsLoginModalOpen(false)} />
       <LogoutModal
         isOpen={isLogoutModalOpen}
